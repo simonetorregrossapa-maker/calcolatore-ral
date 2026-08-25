@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Da RAL a netto, anno d'imposta 2026</title>
+  <meta name="description" content="Calcolatore che trasforma la retribuzione annua lorda in netto annuo e mensile, mostrando ogni trattenuta e la fonte normativa di ogni numero.">
+  <link rel="stylesheet" href="assets/stile.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>€</text></svg>">
+</head>
+<body>
+
+<div class="sfondo-ambiente" aria-hidden="true"></div>
+
+<header class="intestazione">
+  <div class="contenitore">
+    <p class="etichetta">Anno d'imposta 2026</p>
+    <h1>Da RAL a netto</h1>
+    <p class="sottotitolo">
+      Scrivi la retribuzione annua lorda e vedi quanto resta in tasca al lavoratore,
+      quanto se ne va in contributi e quanto in tasse. Ogni riga del calcolo mostra
+      la formula applicata e la fonte da cui arriva il numero.
+    </p>
+  </div>
+</header>
+
+<main class="contenitore">
+
+  <div class="griglia-principale">
+
+    <!-- ================= FORM ================= -->
+    <section class="pannello pannello-form" aria-labelledby="titolo-form">
+      <h2 id="titolo-form" class="titolo-pannello">I dati di partenza</h2>
+
+      <form id="modulo-calcolo" novalidate>
+        <div class="campo">
+          <label for="ral">Retribuzione annua lorda</label>
+          <div class="campo-valuta">
+            <span class="simbolo" aria-hidden="true">€</span>
+            <input
+              type="text"
+              id="ral"
+              name="ral"
+              inputmode="numeric"
+              autocomplete="off"
+              value="35.000"
+              aria-describedby="aiuto-ral">
+          </div>
+          <p class="aiuto" id="aiuto-ral">La cifra scritta sul contratto, prima di qualsiasi trattenuta.</p>
+          <p class="errore" id="errore-ral" role="alert" hidden></p>
+        </div>
+
+        <div class="campo">
+          <label for="mensilita">Mensilità</label>
+          <select id="mensilita" name="mensilita">
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14" selected>14</option>
+          </select>
+          <p class="aiuto">
+            Cambia solo come il netto annuo viene diviso nelle buste paga.
+            Non sposta di un euro le tasse dovute.
+          </p>
+        </div>
+
+        <button type="submit" class="bottone-primario">Calcola</button>
+
+        <div class="ipotesi">
+          <p class="etichetta-piccola">Il calcolo assume</p>
+          <ul>
+            <li>Impiegato del settore privato, contratto a tempo indeterminato</li>
+            <li>Residenza e sede di lavoro a Milano, quindi Lombardia</li>
+            <li>Nessun familiare a carico e nessuna agevolazione</li>
+            <li>Nessun altro reddito oltre a questo</li>
+          </ul>
+          <p class="nota-ipotesi">
+            Sono le semplificazioni chieste dalla traccia. Le trovi spiegate una per una
+            <a href="#semplificazioni">più in basso</a>.
+          </p>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= RISULTATO ================= -->
+    <section class="colonna-risultato" aria-live="polite" aria-atomic="false">
+
+      <div class="pannello pannello-sintesi">
+        <div class="numeri-testa">
+          <div class="numero-grande">
+            <p class="etichetta-piccola">Netto annuo</p>
+            <p class="cifra" id="netto-annuo">0</p>
+          </div>
+          <div class="numero-grande">
+            <p class="etichetta-piccola">Netto mensile <span id="etichetta-mensilita" class="tag tag-neutro">14 mensilità</span></p>
+            <p class="cifra" id="netto-mensile">0</p>
+          </div>
+        </div>
+
+        <div class="barra-composizione" id="barra-composizione" role="img" aria-label="Composizione della retribuzione lorda">
+          <div class="fetta fetta-netto" id="fetta-netto"></div>
+          <div class="fetta fetta-esenti" id="fetta-esenti"></div>
+          <div class="fetta fetta-contributi" id="fetta-contributi"></div>
+          <div class="fetta fetta-imposte" id="fetta-imposte"></div>
+        </div>
+
+        <ul class="legenda">
+          <li><span class="pallino pallino-netto"></span> Resta al lavoratore <strong id="legenda-netto">0</strong></li>
+          <li id="voce-esenti" hidden><span class="pallino pallino-esenti"></span> di cui somme esenti <strong id="legenda-esenti">0</strong></li>
+          <li><span class="pallino pallino-contributi"></span> Contributi INPS <strong id="legenda-contributi">0</strong></li>
+          <li><span class="pallino pallino-imposte"></span> Tasse <strong id="legenda-imposte">0</strong></li>
+        </ul>
+
+        <div class="indicatori">
+          <div class="indicatore">
+            <p class="etichetta-piccola">Peso di tasse e contributi</p>
+            <p class="valore-indicatore" id="peso-trattenute">0%</p>
+            <p class="aiuto">Quanto del lordo non arriva in busta paga.</p>
+          </div>
+          <div class="indicatore">
+            <p class="etichetta-piccola">Aliquota IRPEF sull'ultimo euro</p>
+            <p class="valore-indicatore" id="aliquota-marginale">0%</p>
+            <p class="aiuto">Quanto verrebbe tassato un euro di aumento.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Percorso dal lordo al netto -->
+      <div class="pannello">
+        <h2 class="titolo-pannello">Dal lordo al netto, riga per riga</h2>
+        <p class="introduzione-pannello">
+          Tre passaggi, nell'ordine in cui li fa davvero una busta paga.
+          Apri una riga per vedere il calcolo che c'è sotto e da dove viene la regola.
+        </p>
+        <div class="tabella-calcolo" id="tabella-calcolo"></div>
+      </div>
+
+      <!-- Scaglioni -->
+      <div class="pannello">
+        <h2 class="titolo-pannello">Come si spezza l'IRPEF</h2>
+        <p class="introduzione-pannello">
+          L'aliquota alta non colpisce tutto lo stipendio, colpisce solo la fetta di reddito
+          che entra nel suo scaglione. Ecco come viene divisa questa RAL.
+        </p>
+        <div class="tabella-scaglioni" id="tabella-scaglioni"></div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- ================= SPIEGAZIONE ================= -->
+  <section class="sezione-testo" id="metodo">
+    <h2>Il metodo, in sei passaggi</h2>
+    <div class="passaggi">
+      <article class="passaggio">
+        <p class="numero-passaggio">01</p>
+        <h3>Prima i contributi, poi le tasse</h3>
+        <p>
+          Dalla RAL si tolgono i contributi INPS a carico del lavoratore, il 9,19%.
+          Quello che resta è il reddito su cui si calcolano le tasse. È un dettaglio
+          che cambia il risultato: l'IRPEF non si paga sul lordo pieno.
+        </p>
+      </article>
+      <article class="passaggio">
+        <p class="numero-passaggio">02</p>
+        <h3>Due tetti contributivi</h3>
+        <p>
+          Sopra 56.224 euro scatta un 1% in più, ma solo sulla parte eccedente.
+          Sopra 122.295 euro i contributi si fermano del tutto: è il motivo per cui
+          sugli stipendi alti il netto ricomincia a salire più in fretta.
+        </p>
+      </article>
+      <article class="passaggio">
+        <p class="numero-passaggio">03</p>
+        <h3>L'IRPEF a scaglioni</h3>
+        <p>
+          Tre aliquote: 23% fino a 28.000 euro, 33% da 28.000 a 50.000, 43% oltre.
+          Dal 2026 la seconda è scesa dal 35% al 33%, ed è la novità che pesa di più
+          sugli stipendi medi.
+        </p>
+      </article>
+      <article class="passaggio">
+        <p class="numero-passaggio">04</p>
+        <h3>Le detrazioni tolgono imposta, non reddito</h3>
+        <p>
+          La detrazione da lavoro dipendente si sottrae dall'imposta già calcolata, e
+          si assottiglia man mano che il reddito sale fino a sparire a 50.000 euro.
+          È la ragione per cui il netto cresce sempre più lentamente del lordo.
+        </p>
+      </article>
+      <article class="passaggio">
+        <p class="numero-passaggio">05</p>
+        <h3>Il taglio del cuneo cambia forma</h3>
+        <p>
+          Fino a 20.000 euro è una somma esente che arriva in busta paga e non fa reddito.
+          Da 20.000 a 40.000 diventa una detrazione da 1.000 euro che si consuma piano piano.
+          Non si prendono mai tutte e due insieme.
+        </p>
+      </article>
+      <article class="passaggio">
+        <p class="numero-passaggio">06</p>
+        <h3>Le addizionali locali</h3>
+        <p>
+          La Lombardia applica aliquote per scaglioni, dall'1,23% all'1,73%. Milano chiede
+          lo 0,80%, ma con una soglia: fino a 23.000 euro di imponibile non si paga niente,
+          e appena si supera si paga su tutto. Non è una franchigia.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sezione-testo" id="semplificazioni">
+    <h2>Cosa ho semplificato, e perché</h2>
+    <p class="testo-lungo">
+      La traccia chiede un prototipo su un caso semplice e standard. Queste sono le scelte
+      che ho fatto, dichiarate una per una: sono anche i punti da cui partirebbe una versione
+      seria dello strumento.
+    </p>
+    <dl class="elenco-scelte">
+      <div>
+        <dt>Imponibile previdenziale uguale alla RAL</dt>
+        <dd>
+          In una busta paga vera i due valori possono divergere, per esempio con i fringe
+          benefit o i rimborsi. Nel caso standard coincidono, quindi li ho tenuti uguali.
+        </dd>
+      </div>
+      <div>
+        <dt>Aliquota contributiva fissa al 9,19%</dt>
+        <dd>
+          La quota a carico del lavoratore cambia con il settore, la dimensione aziendale e
+          la qualifica. Ho preso quella dell'impiegato del settore privato, il caso più diffuso.
+          Il valore sta in un solo punto del codice, si cambia in una riga.
+        </dd>
+      </div>
+      <div>
+        <dt>Reddito complessivo uguale all'imponibile fiscale</dt>
+        <dd>
+          Assumo che il lavoratore non abbia altri redditi né oneri deducibili, come i
+          contributi a un fondo pensione. Con altri redditi cambierebbero le soglie di quasi
+          tutte le detrazioni.
+        </dd>
+      </div>
+      <div>
+        <dt>Nessun familiare a carico e nessun onere detraibile</dt>
+        <dd>
+          Niente coniuge, figli, spese mediche, interessi sul mutuo. Sono le voci che
+          personalizzano il conto e che un calcolatore vero deve chiedere.
+        </dd>
+      </div>
+      <div>
+        <dt>Il TFR resta fuori</dt>
+        <dd>
+          È retribuzione differita, con una tassazione tutta sua separata dall'IRPEF ordinaria.
+          Metterlo dentro il netto mensile darebbe un numero sbagliato.
+        </dd>
+      </div>
+      <div>
+        <dt>Addizionali attribuite all'anno di competenza</dt>
+        <dd>
+          Nella realtà le addizionali si versano tra saldo e acconto, a cavallo di due anni.
+          Per una proiezione annuale le ho messe tutte nell'anno a cui si riferiscono.
+        </dd>
+      </div>
+      <div>
+        <dt>Netto mensile come semplice divisione</dt>
+        <dd>
+          Divido il netto annuo per le mensilità. La busta paga reale usa conguagli e ratei,
+          quindi i singoli mesi non sono mai identici tra loro: il totale annuo però torna.
+        </dd>
+      </div>
+      <div>
+        <dt>Fuori scopo: redditi sopra i 200.000 euro</dt>
+        <dd>
+          Dal 2026 sopra quella soglia le detrazioni per oneri vengono tagliate di 440 euro,
+          per annullare il vantaggio dell'aliquota scesa al 33%. Riguarda oneri che in questo
+          caso semplificato non esistono, quindi non l'ho implementato.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="sezione-testo" id="fonti">
+    <h2>Le fonti</h2>
+    <p class="testo-lungo">
+      Ogni numero del calcolatore viene da qui. Dove ho potuto ho usato la fonte primaria,
+      cioè la norma o l'ente che pubblica la cifra, non un articolo che la riporta.
+    </p>
+    <ul class="elenco-fonti" id="elenco-fonti"></ul>
+    <p class="nota-verifica">
+      Cifre controllate il 25 agosto 2026. I parametri stanno tutti in un solo file,
+      <code>src/parametri-2026.js</code>: per l'anno prossimo si aggiorna quello, senza
+      toccare una riga di calcolo.
+    </p>
+  </section>
+
+</main>
+
+<footer class="pie-pagina">
+  <div class="contenitore">
+    <p>
+      Prototipo costruito da Simone Torregrossa per la task Product Builder di Jet HR.
+      Strumento dimostrativo, non sostituisce il calcolo di un consulente del lavoro.
+    </p>
+    <p class="mono">Codice, metodo e verifiche nel README del repository.</p>
+  </div>
+</footer>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

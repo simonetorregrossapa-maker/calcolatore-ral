@@ -1,0 +1,12 @@
+{
+  "name": "calcolatore-ral",
+  "version": "1.0.0",
+  "description": "Calcolatore da RAL a netto annuo e mensile, anno d'imposta 2026, con il dettaglio di ogni trattenuta e la fonte di ogni numero.",
+  "type": "module",
+  "scripts": {
+    "test": "node test/verifica.mjs",
+    "start": "python3 -m http.server 8080"
+  },
+  "license": "MIT",
+  "private": true
+}
