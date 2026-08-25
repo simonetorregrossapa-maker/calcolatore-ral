@@ -493,6 +493,12 @@ function preparaAnimazioni() {
     blocco.style.transitionDelay = `${Math.min(indice, 4) * 60}ms`;
     osservatore.observe(blocco);
   });
+
+  /* Rete di sicurezza: se per qualsiasi motivo l'osservatore non scatta
+     (arrivo diretto su un'ancora, ripristino della posizione di scroll,
+     browser che non lo supporta) il contenuto deve comparire lo stesso.
+     Un'animazione non deve mai poter nascondere la pagina. */
+  setTimeout(() => blocchi.forEach((blocco) => blocco.classList.add('visibile')), 1500);
 }
 
 disegnaFonti();
