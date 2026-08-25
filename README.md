@@ -4,7 +4,7 @@ Prototipo per la task Product Builder di Jet HR: si scrive una retribuzione annu
 si clicca "Calcola" e la pagina mostra il netto annuo, il netto mensile e ogni singola
 trattenuta, con la formula applicata e la fonte da cui arriva il numero.
 
-**Sito live:** _(link in cima al repository)_
+**Sito live:** https://simonetorregrossapa-maker.github.io/calcolatore-ral/
 **Test:** `node test/verifica.mjs`
 **Dipendenze:** nessuna. Sono tre file JavaScript, un CSS e un HTML, senza framework,
 senza librerie e senza risorse esterne. La pagina funziona anche aprendola da un server
